@@ -1,8 +1,8 @@
-"""MTS 81231FT Unlock Assistant.
+"""Помощник разблокировки МТС 81231FT.
 
-This application does not calculate, guess, or submit network-unlock codes.
-It validates a locally supplied IMEI and helps the owner open the modem's
-local web interface, where a legitimately obtained NCK can be entered.
+Программа не вычисляет, не подбирает и не отправляет коды сетевой
+разблокировки. Она локально проверяет введённый IMEI и помогает открыть
+веб-панель модема, где владелец может ввести законно полученный NCK.
 """
 
 from __future__ import annotations
@@ -14,14 +14,14 @@ import webbrowser
 from tkinter import messagebox, ttk
 from urllib.parse import urlsplit
 
-APP_TITLE = "MTS 81231FT Unlock Assistant"
+APP_TITLE = "Помощник разблокировки МТС 81231FT"
 APP_VERSION = "0.1.0"
 DEFAULT_HOST = "192.168.1.1"
 CONNECT_TIMEOUT = 2.5
 
 
 def validate_imei(value: str) -> tuple[bool, str]:
-    """Validate a 15-digit IMEI using its Luhn check digit."""
+    """Проверить 15-значный IMEI по контрольной цифре алгоритма Луна."""
     if any(ch not in "0123456789 -\t" for ch in value):
         return False, "IMEI должен содержать только цифры; пробелы и дефисы допустимы."
     digits = "".join(ch for ch in value if ch in "0123456789")
@@ -43,7 +43,7 @@ def validate_imei(value: str) -> tuple[bool, str]:
 
 
 def normalize_private_device_url(value: str) -> tuple[str | None, str | None]:
-    """Accept only a private/link-local IPv4 address and an optional port."""
+    """Принять только локальный IPv4-адрес и необязательный номер порта."""
     raw = value.strip()
     if not raw:
         return None, "Укажите IP-адрес модема."
@@ -72,10 +72,10 @@ def normalize_private_device_url(value: str) -> tuple[str | None, str | None]:
 
 
 def check_device(host_value: str, timeout: float = CONNECT_TIMEOUT) -> tuple[bool, str, str | None]:
-    """Check whether an HTTP service answers on the local modem address.
+    """Проверить, отвечает ли HTTP-служба по локальному адресу модема.
 
-    The function sends only GET /. It does not authenticate, submit forms,
-    read device configuration, or send an unlock code.
+    Функция отправляет только GET /. Она не выполняет вход, не отправляет
+    формы, не считывает настройки устройства и не передаёт код разблокировки.
     """
     base_url, error = normalize_private_device_url(host_value)
     if error or base_url is None:
@@ -120,7 +120,7 @@ class UnlockAssistant(tk.Tk):
         style.configure("Section.TLabelframe.Label", font=("Segoe UI", 10, "bold"))
 
         ttk.Label(self, text=APP_TITLE, style="Title.TLabel").pack(anchor="w")
-        ttk.Label(self, text="Помощник для штатной разблокировки МТС 81231FT / F232E", foreground="#555555").pack(anchor="w", pady=(2, 14))
+        ttk.Label(self, text="Помощник для штатной разблокировки модема МТС 81231FT / F232E", foreground="#555555").pack(anchor="w", pady=(2, 14))
 
         device = ttk.LabelFrame(self, text="1. Проверка соединения", style="Section.TLabelframe", padding=12)
         device.pack(fill="x", pady=(0, 12))
@@ -141,11 +141,11 @@ class UnlockAssistant(tk.Tk):
         steps = ttk.LabelFrame(self, text="3. Штатная разблокировка", style="Section.TLabelframe", padding=12)
         steps.pack(fill="both", expand=True, pady=(0, 12))
         instructions = (
-            "1) Убедитесь, что модем действительно показывает запрос NCK-кода.\n"
-            "2) Получите индивидуальный NCK для IMEI именно этого устройства.\n"
+            "1) Убедитесь, что модем действительно запрашивает NCK — индивидуальный код сетевой разблокировки.\n"
+            "2) Получите код NCK для IMEI именно этого устройства.\n"
             "3) Вставьте SIM-карту другого оператора и откройте веб-панель модема.\n"
             "4) Введите NCK непосредственно в штатное поле модема.\n"
-            "5) После разблокировки при необходимости настройте APN нового оператора."
+            "5) После разблокировки при необходимости настройте APN — точку доступа нового оператора."
         )
         ttk.Label(steps, text=instructions, justify="left", wraplength=590).pack(anchor="w")
         ttk.Separator(steps).pack(fill="x", pady=10)
