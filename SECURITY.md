@@ -1,5 +1,18 @@
-# Security policy
+# Политика безопасности
 
-Report suspected vulnerabilities privately through the repository's GitHub Security Advisories feature, if enabled, or contact the maintainer through their published GitHub profile.
+## Как сообщить об уязвимости
 
-The application intentionally does not store or transmit IMEI/NCK values, does not authenticate to the modem, and does not submit unlock codes. Do not include an IMEI, NCK, modem password, or other private identifier in a public issue.
+Если вы обнаружили уязвимость, сообщите о ней через функцию GitHub Security Advisories в этом репозитории, если она доступна. Не публикуйте подробности уязвимости до того, как сопровождающий проекта получит возможность её проверить.
+
+## Защита личных данных
+
+Программа намеренно не сохраняет и не отправляет IMEI или NCK, не выполняет вход в веб-панель модема и не отправляет коды разблокировки.
+
+**Не публикуйте** в открытых задачах (Issues), обсуждениях и Pull Request следующие данные:
+
+- IMEI модема;
+- NCK-код;
+- пароль от веб-панели модема;
+- серийный номер и другие идентификаторы, которые могут раскрыть сведения о вашем устройстве.
+
+Перед публикацией журналов работы удалите из них личные и идентифицирующие данные.
