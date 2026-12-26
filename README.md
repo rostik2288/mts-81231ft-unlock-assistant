@@ -1,77 +1,90 @@
-# MTS 81231FT Unlock Assistant
+# Помощник разблокировки МТС 81231FT
 
-A small Windows-friendly desktop helper for the MTS 81231FT (F232E) USB LTE modem.
+Небольшая настольная программа для Windows, которая помогает владельцу USB-модема МТС 81231FT (платформа F232E) пройти штатную процедуру сетевой разблокировки.
 
-**This is an assistant for the modem's official NCK unlock flow, not an NCK generator.** The device uses a unique network-unlock code associated with its IMEI. This application does not calculate, guess, brute-force, or submit codes. It validates the IMEI locally, checks whether the modem's local web service is reachable, and opens the modem's web interface so the owner can enter a legitimately obtained code in the modem itself.
+> **Важно:** это помощник, а не генератор кодов разблокировки. Для модема нужен индивидуальный код NCK, связанный с его IMEI. Программа не вычисляет, не подбирает, не перебирает и не отправляет NCK. Она проверяет IMEI локально, проверяет доступность веб-панели модема и открывает её в браузере, чтобы владелец мог самостоятельно ввести законно полученный код.
 
-## Features
+## Возможности
 
-- Local IMEI format and Luhn-check-digit validation.
-- Reachability check for the modem's local HTTP web interface.
-- Opens the modem's web interface in the default browser.
-- Accepts only private/link-local IPv4 addresses to avoid sending device data to arbitrary public hosts.
-- No account, telemetry, external API, firmware flashing, or persistent storage.
-- Unit tests for IMEI validation and address handling.
+- Проверка формата IMEI и контрольной цифры по алгоритму Луна.
+- Проверка доступности локальной HTTP-веб-панели модема.
+- Открытие веб-панели модема в браузере по умолчанию.
+- Принимаются только локальные IPv4-адреса — программа не отправляет данные устройства на произвольные публичные адреса.
+- Нет учётных записей, телеметрии, внешних API, прошивки модема или сохранения введённых данных.
+- Автоматические тесты проверки IMEI и адреса устройства.
 
-## Requirements
+## Требования
 
-- Windows 10/11 (also runs on other desktop systems with Python and Tkinter).
-- Python 3.10 or later.
-- Modem connected over USB or its Wi-Fi network.
+- Windows 10 или Windows 11. Программа также может запускаться в других настольных ОС при наличии Python и Tkinter.
+- Python версии 3.10 или новее.
+- Модем подключён к компьютеру по USB либо компьютер подключён к Wi-Fi-сети модема.
 
-No third-party Python packages are needed to run from source.
+Для запуска исходного кода сторонние библиотеки Python не требуются.
 
-## Run from source
+## Запуск программы из исходного кода
 
-```powershell
+Откройте PowerShell в папке проекта и выполните:
+
+~~~powershell
 py -3 src\unlock_assistant.py
-```
+~~~
 
-Or double-click `run_windows.bat`.
+Либо запустите файл `run_windows.bat` двойным щелчком.
 
-## Build a standalone Windows executable
+## Сборка отдельного EXE-файла для Windows
 
-```powershell
+Сначала установите PyInstaller:
+
+~~~powershell
 py -3 -m pip install --upgrade pyinstaller
+~~~
+
+Затем выполните сборку:
+
+~~~powershell
 py -3 -m PyInstaller --onefile --windowed --name MTS81231FTUnlockAssistant src\unlock_assistant.py
-```
+~~~
 
-The executable will be created in `dist/`.
+Готовый EXE-файл появится в папке `dist\`.
 
-## Usage
+## Как пользоваться
 
-1. Connect the 81231FT modem and connect the computer to the modem (USB networking or its Wi-Fi network).
-2. Open the application. The default local address is `192.168.1.1`; adjust it only if your device uses another private IPv4 address.
-3. Click **Проверить** to test whether an HTTP service responds.
-4. Enter the modem's 15-digit IMEI and click **Проверить IMEI**. The IMEI is checked locally and is not transmitted.
-5. Obtain the correct NCK for this exact device/IMEI from the carrier or a legitimate unlock-code provider.
-6. Insert a SIM from another operator, click **Открыть панель**, sign in to the modem's web interface, and enter the NCK in the modem's own network-unlock prompt.
-7. Configure the new operator's APN in the modem interface if required.
+1. Подключите модем 81231FT к компьютеру по USB либо подключитесь к его Wi-Fi-сети.
+2. Запустите программу. По умолчанию указан адрес веб-панели `192.168.1.1`. Изменяйте его только в том случае, если у вашего модема другой локальный IPv4-адрес.
+3. Нажмите **«Проверить»**, чтобы убедиться, что веб-служба модема отвечает.
+4. Введите 15-значный IMEI и нажмите **«Проверить IMEI»**. Проверка выполняется на компьютере — номер никуда не отправляется.
+5. Получите NCK-код, предназначенный именно для этого модема и его IMEI, у оператора или надёжного поставщика кодов разблокировки.
+6. Вставьте SIM-карту другого оператора, нажмите **«Открыть панель»**, войдите в веб-интерфейс модема и введите NCK в штатное поле запроса сетевой разблокировки.
+7. После разблокировки при необходимости настройте APN нового оператора. APN — это параметры точки доступа к мобильному интернету.
 
-A successful HTTP check only means the local web service answered. It does **not** prove that the modem is network-locked or unlocked.
+Успешная проверка HTTP означает только то, что веб-служба модема ответила. Она **не подтверждает**, заблокирован модем оператором или уже разблокирован.
 
-## Important safety notes
+## Меры предосторожности
 
-- Do not guess or repeatedly test NCK values. A wrong code can consume one of the modem's limited attempts.
-- Do not use an unlock code generated for another IMEI or another modem model.
-- A factory reset may cause the device to request the network-unlock code again.
-- The application deliberately does not automate NCK submission because the device's exact firmware and form behavior have not been independently verified. Entering the code manually in the modem's own interface avoids accidental repeat submissions.
-- This project does not modify IMEI, bypass SIM/account restrictions, flash firmware, or alter modem identity.
+- Не угадывайте NCK и не проверяйте случайные комбинации. Неверный код может израсходовать одну из ограниченных попыток ввода.
+- Не используйте код, полученный для другого IMEI или другой модели модема.
+- После сброса к заводским настройкам модем может снова запросить код сетевой разблокировки.
+- Программа намеренно не вводит NCK автоматически: поведение формы и прошивки конкретного устройства пока не проверено на реальном модеме. Ручной ввод в штатном интерфейсе исключает случайную повторную отправку.
+- Проект не изменяет IMEI, не обходит ограничения учётной записи или SIM-карты, не прошивает модем и не меняет его идентификаторы.
 
-## Development
+## Разработка и тестирование
 
-Run tests:
+Для запуска автоматических тестов выполните:
 
-```powershell
+~~~powershell
 py -3 -m unittest discover -s tests -v
-```
+~~~
 
-## Device references
+GitHub Actions запускает эти тесты при отправке изменений в репозиторий и при создании Pull Request.
 
-- [3Ginfo: MTS 81231FT specifications and NCK unlock procedure](https://3ginfo.ru/page331.html)
-- [MTS support: USB modem and router user guides](https://support.mts.ru/mts_mobilnyy_internet/nastroiki-mobilnogo-interneta/rukovodstvo-polzovatelya-dlya-usb-modemov-i-routerov-mts)
-- [Keenetic: supported USB modems (81231FT / WeWins)](https://support.keenetic.com/carrier/kn-1721/en/22851-list-of-supported-4g-3g-usb-modems.html)
+**Текущий статус:** версия 0.1.0. Автоматические тесты проверяют отдельные функции программы. Полноценная проверка на физическом модеме пока не проводилась.
 
-## License
+## Полезные материалы по устройству
 
-MIT. See [LICENSE](LICENSE).
+- [3Ginfo — характеристики МТС 81231FT и процедура ввода NCK](https://3ginfo.ru/page331.html)
+- [Поддержка МТС — руководства для USB-модемов и роутеров](https://support.mts.ru/mts_mobilnyy_internet/nastroiki-mobilnogo-interneta/rukovodstvo-polzovatelya-dlya-usb-modemov-i-routerov-mts)
+- [Keenetic — список поддерживаемых USB-модемов](https://support.keenetic.com/carrier/kn-1721/en/22851-list-of-supported-4g-3g-usb-modems.html)
+
+## Лицензия
+
+Проект распространяется по лицензии MIT. Оригинальный текст лицензии находится в файле [LICENSE](LICENSE). Русский перевод-пояснение — в файле [LICENSE_RU.md](LICENSE_RU.md).
