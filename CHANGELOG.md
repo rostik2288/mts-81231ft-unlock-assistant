@@ -1,7 +1,9 @@
-# Changelog
+# История изменений
 
-## 0.1.0 — 2026-12-26
+## 0.1.0 — 26 декабря 2026 года
 
-- Initial desktop helper for MTS 81231FT / F232E.
-- Added local IMEI validation, private-IP checks, modem web-service reachability check, and browser launch.
-- Added unit tests and GitHub Actions workflow.
+- Первая версия настольного помощника для модема МТС 81231FT / F232E.
+- Добавлена локальная проверка IMEI.
+- Добавлена проверка локального IP-адреса и доступности веб-службы модема.
+- Добавлено открытие веб-панели в браузере.
+- Добавлены автоматические тесты и рабочий процесс GitHub Actions.
